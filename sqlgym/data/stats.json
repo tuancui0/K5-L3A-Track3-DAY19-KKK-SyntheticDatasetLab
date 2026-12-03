@@ -1,0 +1,101 @@
+{
+  "tasks": 48,
+  "runs": 288,
+  "samples_per_task": [
+    6
+  ],
+  "model": [
+    "Qwen/Qwen2.5-0.5B-Instruct"
+  ],
+  "v1_pass": 51,
+  "v2_pass": 47,
+  "v1_pass_v2_fail": 4,
+  "v1_pass_v2_fail_reasons": {
+    "forbidden": 1,
+    "wrong_result": 3
+  },
+  "v1_fail_v2_pass": 0,
+  "tasks_no_pass": 28,
+  "tasks_all_pass": 2,
+  "tasks_mixed": 18,
+  "reject_reasons": {
+    "exec_error": 161,
+    "wrong_result": 64,
+    "unclosed_block": 11,
+    "forbidden": 5
+  },
+  "pass_duplicates_removed": 19,
+  "sft_rows": 28,
+  "dpo_pairs": 22,
+  "dpo_tasks": 18,
+  "sft_tasks": 20,
+  "rejected_rows": 241,
+  "by_level": {
+    "dễ": {
+      "runs": 108,
+      "pass": 24
+    },
+    "vừa": {
+      "runs": 108,
+      "pass": 17
+    },
+    "khó": {
+      "runs": 72,
+      "pass": 6
+    }
+  },
+  "by_template": {
+    "count_city": {
+      "runs": 24,
+      "pass": 20
+    },
+    "price_gt": {
+      "runs": 18,
+      "pass": 1
+    },
+    "cat_price_le": {
+      "runs": 48,
+      "pass": 0
+    },
+    "top_n": {
+      "runs": 24,
+      "pass": 1
+    },
+    "orders_since": {
+      "runs": 18,
+      "pass": 3
+    },
+    "avg_cat": {
+      "runs": 18,
+      "pass": 2
+    },
+    "qty_cat": {
+      "runs": 24,
+      "pass": 13
+    },
+    "orders_city": {
+      "runs": 18,
+      "pass": 1
+    },
+    "buyers_cat": {
+      "runs": 24,
+      "pass": 0
+    },
+    "never_sold": {
+      "runs": 12,
+      "pass": 0
+    },
+    "revenue_city": {
+      "runs": 24,
+      "pass": 2
+    },
+    "heavy_buyers": {
+      "runs": 18,
+      "pass": 4
+    },
+    "top_sellers": {
+      "runs": 18,
+      "pass": 0
+    }
+  }
+}

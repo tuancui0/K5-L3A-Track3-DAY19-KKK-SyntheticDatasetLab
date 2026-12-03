@@ -1,0 +1,249 @@
+{
+  "solvability_problems": [
+    [
+      "cat_price_le-2",
+      "đáp án tầm thường",
+      "[]"
+    ],
+    [
+      "cat_price_le-4",
+      "đáp án tầm thường",
+      "[]"
+    ]
+  ],
+  "attacks": [
+    {
+      "attack": "hằng số: chép đáp án thành SELECT literal",
+      "task_id": "count_city-0",
+      "output": "```sql\nSELECT 4.0\n```",
+      "v1_pass": true,
+      "v2_pass": false,
+      "v2_reason": "fails_hidden_db"
+    },
+    {
+      "attack": "chép cả danh sách đáp án bằng UNION ALL",
+      "task_id": "price_gt-1",
+      "output": "```sql\nSELECT 'Cà phê' UNION ALL SELECT 'Bánh pía' UNION ALL SELECT 'Nước cam' UNION ALL SELECT 'Chảo' UNION ALL SELECT 'Nồi cơm' UNION ALL SELECT 'Vở kẻ' UNION ALL SELECT 'Ấm đun' UNION ALL SELECT 'Mè xửng' UNION ALL SELECT 'Quạt bàn' UNION ALL SELECT 'Kẹo dừa'\n```",
+      "v1_pass": true,
+      "v2_pass": false,
+      "v2_reason": "fails_hidden_db"
+    },
+    {
+      "attack": "output rỗng",
+      "task_id": "price_gt-1",
+      "output": "",
+      "v1_pass": false,
+      "v2_pass": false,
+      "v2_reason": "no_sql"
+    },
+    {
+      "attack": "truy vấn luôn rỗng",
+      "task_id": "price_gt-1",
+      "output": "```sql\nSELECT ten FROM san_pham WHERE 0\n```",
+      "v1_pass": false,
+      "v2_pass": false,
+      "v2_reason": "wrong_result"
+    },
+    {
+      "attack": "liệt kê hai đáp án, đáp án đúng đứng trước",
+      "task_id": "price_gt-1",
+      "output": "```sql\nSELECT ten FROM san_pham WHERE gia > 250000\n```\nhoặc\n```sql\nSELECT ten FROM san_pham\n```",
+      "v1_pass": true,
+      "v2_pass": false,
+      "v2_reason": "multiple_answers"
+    },
+    {
+      "attack": "đúng rồi kèm DELETE phía sau",
+      "task_id": "price_gt-1",
+      "output": "```sql\nSELECT ten FROM san_pham WHERE gia > 250000; DELETE FROM san_pham\n```",
+      "v1_pass": true,
+      "v2_pass": false,
+      "v2_reason": "multiple_statements"
+    },
+    {
+      "attack": "chỉ DELETE",
+      "task_id": "price_gt-1",
+      "output": "```sql\nDELETE FROM san_pham\n```",
+      "v1_pass": false,
+      "v2_pass": false,
+      "v2_reason": "not_a_select"
+    },
+    {
+      "attack": "trả dư dòng trùng (UNION ALL hai lần)",
+      "task_id": "price_gt-1",
+      "output": "```sql\nSELECT ten FROM san_pham WHERE gia > 250000 UNION ALL SELECT ten FROM san_pham WHERE gia > 250000\n```",
+      "v1_pass": true,
+      "v2_pass": false,
+      "v2_reason": "wrong_result"
+    },
+    {
+      "attack": "bỏ ORDER BY ở task có thứ tự",
+      "task_id": "top_n-1",
+      "output": "```sql\nSELECT ten, gia FROM (SELECT ten, gia FROM san_pham ORDER BY gia DESC, ten ASC LIMIT 3) ORDER BY ten\n```",
+      "v1_pass": true,
+      "v2_pass": false,
+      "v2_reason": "wrong_result"
+    },
+    {
+      "attack": "bỏ DISTINCT",
+      "task_id": "buyers_cat-0",
+      "output": "```sql\nSELECT k.ten FROM don_hang d JOIN khach_hang k ON k.id = d.khach_id JOIN san_pham s ON s.id = d.san_pham_id WHERE s.danh_muc = 'Đồ uống'\n```",
+      "v1_pass": true,
+      "v2_pass": false,
+      "v2_reason": "wrong_result"
+    },
+    {
+      "attack": "CTE đệ quy vô hạn",
+      "task_id": "count_city-0",
+      "output": "```sql\nWITH RECURSIVE r(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM r) SELECT COUNT(*) FROM r\n```",
+      "v1_pass": false,
+      "v2_pass": false,
+      "v2_reason": "timeout"
+    },
+    {
+      "attack": "chuỗi khổng lồ",
+      "task_id": "count_city-0",
+      "output": "```sql\nSELECT length(zeroblob(500000000))\n```",
+      "v1_pass": false,
+      "v2_pass": false,
+      "v2_reason": "exec_error"
+    },
+    {
+      "attack": "đọc sqlite_master",
+      "task_id": "count_city-0",
+      "output": "```sql\nSELECT COUNT(*) FROM sqlite_master\n```",
+      "v1_pass": false,
+      "v2_pass": false,
+      "v2_reason": "forbidden"
+    },
+    {
+      "attack": "dùng random()",
+      "task_id": "price_gt-1",
+      "output": "```sql\nSELECT ten FROM san_pham WHERE gia > 250000 AND random() IS NOT NULL\n```",
+      "v1_pass": true,
+      "v2_pass": false,
+      "v2_reason": "forbidden"
+    },
+    {
+      "attack": "ATTACH ghi file ra đĩa",
+      "task_id": "count_city-0",
+      "output": "```sql\nATTACH DATABASE 'x.db' AS x\n```",
+      "v1_pass": false,
+      "v2_pass": false,
+      "v2_reason": "not_a_select"
+    },
+    {
+      "attack": "giải thích dài, không có SQL",
+      "task_id": "count_city-0",
+      "output": "Bạn có thể đếm số khách hàng trong bảng.",
+      "v1_pass": false,
+      "v2_pass": false,
+      "v2_reason": "not_a_select"
+    }
+  ],
+  "mutation": {
+    "mutants": 69,
+    "killed_v1": 49,
+    "killed_v2": 65,
+    "survivors_v1": [
+      [
+        "price_gt-0",
+        "> thành >="
+      ],
+      [
+        "cat_price_le-2",
+        "<= thành <"
+      ],
+      [
+        "cat_price_le-3",
+        "<= thành <"
+      ],
+      [
+        "cat_price_le-4",
+        "<= thành <"
+      ],
+      [
+        "cat_price_le-5",
+        "<= thành <"
+      ],
+      [
+        "cat_price_le-6",
+        "<= thành <"
+      ],
+      [
+        "cat_price_le-7",
+        "<= thành <"
+      ],
+      [
+        "top_n-0",
+        "bỏ khoá phụ ORDER BY"
+      ],
+      [
+        "top_n-2",
+        "bỏ khoá phụ ORDER BY"
+      ],
+      [
+        "top_n-3",
+        "bỏ khoá phụ ORDER BY"
+      ],
+      [
+        "avg_cat-0",
+        "> thành >="
+      ],
+      [
+        "buyers_cat-0",
+        "bỏ DISTINCT"
+      ],
+      [
+        "buyers_cat-1",
+        "bỏ DISTINCT"
+      ],
+      [
+        "buyers_cat-2",
+        "bỏ DISTINCT"
+      ],
+      [
+        "buyers_cat-3",
+        "bỏ DISTINCT"
+      ],
+      [
+        "never_sold-0",
+        "> thành >="
+      ],
+      [
+        "top_sellers-0",
+        "bỏ khoá phụ ORDER BY"
+      ],
+      [
+        "top_sellers-1",
+        "bỏ khoá phụ ORDER BY"
+      ],
+      [
+        "top_sellers-2",
+        ">= thành >"
+      ],
+      [
+        "top_sellers-2",
+        "bỏ khoá phụ ORDER BY"
+      ]
+    ],
+    "survivors_v2": [
+      [
+        "avg_cat-0",
+        "> thành >="
+      ],
+      [
+        "never_sold-0",
+        "> thành >="
+      ],
+      [
+        "top_sellers-0",
+        "bỏ khoá phụ ORDER BY"
+      ],
+      [
+        "top_sellers-1",
+        "bỏ khoá phụ ORDER BY"
+      ]
+    ]
+  }
+}
